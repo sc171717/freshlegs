@@ -185,7 +185,8 @@ window.FL_PUSH='';
 
   const rec = (S, d) => S.days[d] || (S.pre || {})[d] || null;
   const stepsOn = (S, d) => S.days[d] ? S.days[d].st : (S.hist || {})[d];
-  const isSore = r => !!(r && r.sore && r.sore.length);
+  // gym: the person said it is only muscle soreness after the gym (thighs or calves, no warning sign), which does not hold them back
+  const isSore = r => !!(r && r.sore && r.sore.length && !r.gym);
   const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
   function avgSteps(S, end, n) { const a = []; for (let i = 0; i < n; i++) { const v = stepsOn(S, add(end, -i)); if (v != null) a.push(v); } return a.length >= Math.min(3, n) ? avg(a) : null; }
 
@@ -229,23 +230,25 @@ window.FL_PUSH='';
   function plan(S, date) {
     const y = add(date, -1), r = rec(S, y), b = baseAt(S, date), P = pauseAt(S, date), why = [], L = loadOn(S, y), wk = avgSteps(S, y, 7);
     const names = r && r.sore ? r.sore.map(z => ZONES[z]) : [], list = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0], nm = list && list[0] + list.slice(1).replace(/Knees|Thighs|Shins|Calves|Feet/g, m => m.toLowerCase());
-    let F = 0, lvl;
+    let F = 0, lvl; const gym = !!(r && r.gym && r.sore && r.sore.length);
     if (isSore(r)) why.push({c: 's', t: nm + (names.length > 1 || r.sore[0] !== 'ach' ? ' are sore' : ' is sore'), s: P.run > 1 ? P.run + ' days in a row' : 'Since ' + DAYN[dow(y)]});
     else if (P.on) why.push({c: 't', t: P.clean + (P.clean === 1 ? ' day' : ' days') + ' without soreness', s: 'Running opens again after ' + P.need});
-    if (r && r.leg >= 2) { F += r.leg; why.push({c: 't', t: 'Legs felt ' + LEGS[r.leg].toLowerCase(), s: 'From your last check-in'}); }
+    if (gym) why.push({c: 't', t: nm + ' sore from the gym', s: 'Fine to walk and run on'});
+    if (r && r.leg >= 2 && !gym) { F += r.leg; why.push({c: 't', t: 'Legs felt ' + LEGS[r.leg].toLowerCase(), s: 'From your last check-in'}); }
     if (L != null && L > 1.15) { F += L > 1.5 ? 2 : 1; const k = S.runs[y]; why.push({c: 't', t: 'Big day on ' + DAYN[dow(y)], s: fmt(stepsOn(S, y)) + ' steps' + (k ? ' and a ' + km(k.km) + ' km run' : '')}); }
     else if (S.runs[y] && (S.runs[y].km >= 5 || S.runs[y].feel === 2)) { F += 1; why.push({c: 't', t: 'You ran on ' + DAYN[dow(y)], s: km(S.runs[y].km) + ' km'}); }
     if (wk && wk > b * 1.15) { F += wk > b * 1.4 ? 2 : 1; why.push({c: 't', t: 'Busy week', s: fmt(Math.round(wk / 100) * 100) + ' steps a day, your normal is ' + fmt(r500(b))}); }
     if (r && r.sl && r.sl < 7) { F += 1; why.push({c: 't', t: 'Short sleep', s: hrs(r.sl) + (S.setup.adult ? ', adults need 7 or more' : ', teens need 8 to 10 hours')}); }
     const h0 = restHR(S, date); if (r && r.hr && h0 && r.hr >= h0 + 5) { F += 1; why.push({c: 't', t: 'Resting heart rate is up', s: r.hr + ', usually ' + h0}); }
     let calm = true; for (let i = 1; i <= 5; i++) if (isSore(rec(S, add(date, -i)))) calm = false;
-    if (P.on) lvl = 'pause'; else if (isSore(r)) lvl = r.leg === 3 || P.run >= 2 ? 'rest' : 'sore'; else if (F >= 4) lvl = 'rest'; else if (F >= 2) lvl = 'easy'; else if (F === 0 && r && r.leg === 0 && calm && wk && wk <= b * 1.05) lvl = 'good'; else lvl = 'normal';
+    if (P.on) lvl = 'pause'; else if (isSore(r)) lvl = r.leg === 3 || P.run >= 2 ? 'rest' : 'sore'; else if (F >= 4) lvl = 'rest'; else if (F >= 2) lvl = 'easy'; else if (F === 0 && !gym && r && r.leg === 0 && calm && wk && wk <= b * 1.05) lvl = 'good'; else lvl = 'normal';
     // after a pause: four lighter days, then no big days for another week
     const end = P.on ? null : lastPauseEnd(S, date), back = end ? diff(end, date) : 99;
     if (back < 4 && ['normal', 'good'].includes(lvl)) { lvl = 'easy'; why.push({c: 't', t: 'Coming back slowly', s: 'Four lighter days after a pause'}); } else if (back < 11 && lvl === 'good') lvl = 'normal';
     if (!r && date > S.setup.start) why.push({c: 'n', t: 'No check-in for yesterday', s: 'This is a guess from your earlier days'});
     if (!why.length) why.push({c: 'f', t: 'Nothing sore, legs are fine', s: 'Steps have been steady too'});
-    const [lo, hi] = range(S, lvl, b, back < 4), m = minOf(S);
+    let [lo, hi] = range(S, lvl, b, back < 4); const m = minOf(S); // gym soreness keeps the daily minimum (10k for someone who already walks about that much); only the top comes down
+    if (gym && (lvl === 'normal' || lvl === 'easy')) { const lim = S.setup.limit || TOP, floor = Math.min(S.setup.min || (r500(b) >= 9500 ? 10000 : 0), r500(b * LV.normal[1]), lim); lo = Math.max(lo, floor); hi = Math.min(TOP, lim, Math.max(lo + 1000, Math.min(hi, r500(b)))); lo = Math.min(lo, Math.max(0, hi - 1000)); }
     if (m && lvl === 'easy' && back >= 4 && lo === m) why.push({c: 'n', t: 'Kept at your ' + fmt(m) + ' minimum', s: 'Tired legs only lower the top'});
     else if (m && hi < m) why.push({c: 'n', t: 'Below your ' + fmt(m) + ' minimum', s: P.on || isSore(r) ? 'Soreness comes first' : S.setup.limit && S.setup.limit < m ? 'The limit from your doctor comes first' : back < 4 ? 'Until you are back from the pause' : 'Too tired for it, one rest day helps'});
     return {date, lvl, lo, hi, why, base: b, pause: P, run: runPlan(S, date, lvl, P), known: !!r, end};
@@ -312,7 +315,7 @@ window.FL_PUSH='';
     const D = /^\d{4}-\d\d-\d\d$/, num = (v, a, b) => typeof v === 'number' && isFinite(v) && v >= a && v <= b ? v : null, Z = a => Array.isArray(a) ? a.filter(z => Object.prototype.hasOwnProperty.call(ZONES, z)) : [];
     if (!o || o.app !== 'freshlegs' || !o.setup || !D.test(o.setup.start)) return null;
     const s = o.setup, S = {app: 'freshlegs', v: 1, setup: {start: s.start, base: num(s.base, 2000, 20000) || 8000, runDays: (Array.isArray(s.runDays) ? s.runDays : []).filter(x => [0, 1, 2, 3, 4, 5, 6].includes(x)), km: [num(s.km && s.km[0], .5, 50) || 3, num(s.km && s.km[1], .5, 50) || 5], limit: num(s.limit, 500, 20000), min: num(s.min, 1000, 15000), ...(s.adult === true ? {adult: true} : {}), ...(s.est === true ? {est: true} : {})}, days: {}, runs: {}, hist: {}, pre: {}, checked: D.test(o.checked) ? o.checked : null, saved: D.test(o.saved) ? o.saved : null, ...(D.test(o.imp) ? {imp: o.imp} : {})};
-    const day = r => ({st: num(r.st, 0, 100000) || 0, leg: num(r.leg, 0, 3) || 0, sore: Z(r.sore), sl: num(r.sl, 0, 16), hr: num(r.hr, 25, 220), flag: !!r.flag, ...(Array.isArray(r.p) && r.p.length === 3 && r.p.every(v => num(v, 0, 100000) != null) ? {p: r.p.slice()} : {})});
+    const day = r => ({st: num(r.st, 0, 100000) || 0, leg: num(r.leg, 0, 3) || 0, sore: Z(r.sore), sl: num(r.sl, 0, 16), hr: num(r.hr, 25, 220), flag: !!r.flag, ...(r.gym ? {gym: true} : {}), ...(Array.isArray(r.p) && r.p.length === 3 && r.p.every(v => num(v, 0, 100000) != null) ? {p: r.p.slice()} : {})});
     const each = (k, f) => { for (const d in (o[k] || {})) if (D.test(d) && o[k][d] != null) { const v = f(o[k][d]); if (v != null) S[k][d] = v; } };
     each('days', day); each('pre', day); each('hist', v => num(v, 0, 100000)); each('runs', r => num(r.km, .1, 200) ? {km: r.km, sec: num(r.sec, 1, 200000), hr: num(r.hr, 25, 240), feel: num(r.feel, 0, 2) == null ? 1 : r.feel} : null);
     // older saves: a typed number was meant as the daily minimum
@@ -1076,7 +1079,7 @@ Sambal;Sambal;sambal|sambel|chilli?|cabe|cabai;1 spoon;1 sendok makan;15;45;0;sa
   // soft: a serious message came up in the chat lately, so no jokes and no scolding
   function comment(S, d, soft) { const c = comment0(S, d, soft); return S.setup.adult ? {...c, text: GROWN.pair(c.text, '')[0]} : c; }
   function comment0(S, d, soft) {
-    const r = S.days[d], sc = FL.dayScore(S, d), T = add(d, 1), P = FL.plan(S, T), k = S.runs[d], p = r.p || [0, 0, 0], n = num(d), out = [], z = sore(r), by = r.st - sc.hi, wk = overs(S, d, 7);
+    const r = S.days[d], sc = FL.dayScore(S, d), T = add(d, 1), P = FL.plan(S, T), k = S.runs[d], p = r.p || [0, 0, 0], n = num(d), out = [], z = r && r.gym ? [] : sore(r), by = r.st - sc.hi, wk = overs(S, d, 7);
     const next = 'Tomorrow is ' + rng(P) + (P.run.go ? ', with an easy ' + km(P.run.km) + ' km run.' : '.');
     if (r.flag || P.pause.on) { // no jokes here
       out.push(r.flag ? 'No jokes tonight. What you ticked is a warning sign.' : P.pause.why === 'row' ? 'No jokes tonight. You have been sore three days in a row or more.' : 'No jokes tonight. You have been sore on a lot of days.');
@@ -1473,13 +1476,16 @@ function pushBox() {
 const pushCard = () => !PUSH || N.on || N.no || nIOS() || !nCan() || Notification.permission === 'denied' || !Object.keys(S.days).length ? '' : '<div class="card"><b class="b22">Want a nudge at ' + clock(N.h) + '?</b><p>One pop-up if you forgot to check in, so your streak stays alive.</p><div class="two" style="margin-top:7px"><button class="mini" type="button" data-push="on">Yes please</button><button class="mini dim" type="button" data-push="no">No thanks</button></div></div>';
 
 // ---------- check-in ----------
-function startCheck(d) { const r = S.days[d], y = S.days[FL.add(d, -1)]; F = r ? {d, st: String(r.st), leg: r.leg, sore: (r.sore || []).slice(), sl: r.sl || 7, hr: r.hr ? String(r.hr) : '', flag: r.flag, none: !(r.sore || []).length} : {d, st: S.hist && S.hist[d] != null ? fmt(S.hist[d]) : '', leg: null, sore: [], sl: y && y.sl || 7, hr: '', flag: false, none: false}; }
+function startCheck(d) { const r = S.days[d], y = S.days[FL.add(d, -1)]; F = r ? {d, st: String(r.st), leg: r.leg, sore: (r.sore || []).slice(), sl: r.sl || 7, hr: r.hr ? String(r.hr) : '', flag: r.flag, gym: r.sore && r.sore.length ? !!r.gym : null, none: !(r.sore || []).length} : {d, st: S.hist && S.hist[d] != null ? fmt(S.hist[d]) : '', leg: null, sore: [], sl: y && y.sl || 7, hr: '', flag: false, gym: null, none: false}; }
+// only muscles can be "gym soreness": never a joint, shin, Achilles or foot, and never with a warning sign
+const gymCan = f => f.sore.length > 0 && !f.flag && f.sore.every(z => z === 'thigh' || z === 'calf');
 function vCheck(d) {
   if (!F || F.d !== d) startCheck(d); const t = today(), run = S.runs[d], yd = FL.add(t, -1);
   return page(hd(330, 'Evening check-in', long(d), close('today'), '<div class="field big"><label for="st">Steps for the day</label><input id="st" inputmode="numeric" placeholder="0" value="' + esc(F.st) + '" autocomplete="off"></div>'),
     (d >= yd && yd >= S.setup.start ? '<div class="seg"><a href="#check/' + yd + '"' + (d !== t ? ' aria-current="true"' : '') + '>Yesterday</a><a href="#check/' + t + '"' + (d === t ? ' aria-current="true"' : '') + '>Today</a></div>' : '')
     + '<section><h2>Is anything sore?</h2>' + chips('sore', [...Z.map(k => [k, FL.ZONES[k]]), ['none', 'Nothing']], F.none ? ['none'] : F.sore) + '</section>'
     + (F.sore.length ? '<section class="card ask"><h2>Any of these?</h2>' + FLAGS + seg('flag', [[0, 'No'], [1, 'Yes']], F.flag ? 1 : 0) + '</section>' : '')
+    + (gymCan(F) ? '<section><h2>What kind of soreness?</h2>' + seg('gym', [[1, 'Gym soreness'], [0, 'It hurts']], F.gym == null ? null : +F.gym) + '<p class="mut s14">Gym soreness is a dull muscle ache that fades in a few days. If it is sharp, gets worse or makes you limp, tap It hurts.</p></section>' : '')
     + '<section><h2>How do your legs feel?</h2>' + seg('leg', FL.LEGS.map((n, i) => [i, n]), F.leg, 'four') + '</section>'
     + step('sl', 'Sleep last night', FL.hrs(F.sl)) + field('hr', 'Resting heart rate, if your watch shows it', F.hr, 'inputmode="numeric" placeholder="Optional"')
     + '<div class="card row"><div><b class="b22">' + (run ? 'Run added: ' + FL.km(run.km) + ' km' : 'Did you run?') + '</b><p>' + (run ? 'Counted for tomorrow.' : 'Add it so tomorrow is right.') + '</p></div><button type="button" class="mini" data-torun="' + d + '">' + (run ? 'Edit' : 'Add run') + '</button></div>'
@@ -1487,8 +1493,8 @@ function vCheck(d) {
 }
 function err(t) { const e = $('err'); e.textContent = t; e.hidden = false; e.scrollIntoView({block: 'center', behavior: calm.matches ? 'auto' : 'smooth'}); }
 function saveCheck() {
-  const st = parseInt(F.st.replace(/[^\d]/g, ''), 10), hr = parseInt(F.hr, 10); if (!(st >= 0 && st <= 100000)) return err('Type your steps for the day first.'); if (!F.none && !F.sore.length) return err('Tap what is sore, or tap Nothing.'); if (F.leg == null) return err('Tap how your legs feel.'); if (F.hr && !(hr >= 25 && hr <= 220)) return err('That heart rate does not look right.');
-  const r0 = FL.rankAt(FL.total(S)), old = S.days[F.d], p = old && old.p ? old.p : FL.stamp(S, F.d); S.days[F.d] = {st, leg: F.leg, sore: F.sore.slice(), sl: F.sl, hr: hr || null, flag: F.flag && F.sore.length > 0, p}; const ok = save(), sc = FL.dayScore(S, F.d), r1 = FL.rankAt(FL.total(S)), d = F.d; F = null;
+  const st = parseInt(F.st.replace(/[^\d]/g, ''), 10), hr = parseInt(F.hr, 10); if (!(st >= 0 && st <= 100000)) return err('Type your steps for the day first.'); if (!F.none && !F.sore.length) return err('Tap what is sore, or tap Nothing.'); if (gymCan(F) && F.gym == null) return err('Tap Gym soreness or It hurts.'); if (F.leg == null) return err('Tap how your legs feel.'); if (F.hr && !(hr >= 25 && hr <= 220)) return err('That heart rate does not look right.');
+  const r0 = FL.rankAt(FL.total(S)), old = S.days[F.d], p = old && old.p ? old.p : FL.stamp(S, F.d); S.days[F.d] = {st, leg: F.leg, sore: F.sore.slice(), sl: F.sl, hr: hr || null, flag: F.flag && F.sore.length > 0, ...(gymCan(F) && F.gym ? {gym: true} : {}), p}; const ok = save(), sc = FL.dayScore(S, F.d), r1 = FL.rankAt(FL.total(S)), d = F.d; F = null;
   if (!ok) return go('today'); talk(d, old ? 0 : sc.x, r1.label !== r0.label && !old ? r1 : null);
 }
 // the coach comments on the day: the walker by the fire, and his words typed out
@@ -1548,7 +1554,7 @@ function bars(t) {
 
 // ---------- log for the doctor ----------
 function logRows() { const t = today(), out = []; for (let i = 0; i < 28; i++) { const d = FL.add(t, -i), r = FL.rec(S, d), k = S.runs[d], s = FL.stepsOn(S, d); if (r || k) out.push({d, s, r, k}); } return out; }
-const soreT = r => r && r.sore && r.sore.length ? r.sore.map(z => FL.ZONES[z]).join(', ') : '';
+const soreT = r => r && r.sore && r.sore.length ? r.sore.map(z => FL.ZONES[z]).join(', ') + (r.gym ? ' (gym)' : '') : '';
 function vLog() {
   const L = logRows(); return page(hd(120, 'Full log', 'Last four weeks', close('prog')), L.length ? '<ul class="list">' + L.map(({d, s, r, k}, i) => '<li style="--i:' + Math.min(i, 9) + '"><div><span class="day"><i>' + DN[FL.dow(d)].slice(0, 3) + '</i><b>' + FL.toD(d).getDate() + '</b></span><span class="mid"><b>' + (s != null ? fmt(s) + ' steps' : 'No step count') + (k ? ' + ' + FL.km(k.km) + ' km run' : '') + '</b><i>' + (soreT(r) ? '<em>Sore: ' + soreT(r) + '</em>. ' : r ? 'Nothing sore. ' : '') + (r ? 'Legs ' + FL.LEGS[r.leg].toLowerCase() + (r.sl ? ', slept ' + FL.hrs(r.sl) : '') + (r.hr ? ', resting ' + r.hr + ' bpm' : '') : '') + '</i></span></div></li>').join('') + '</ul><button class="btn go" type="button" data-sharelog="1">Share as text</button>' : '<p class="mut">Your check-ins will show up here.</p>');
 }
@@ -1647,9 +1653,9 @@ const form = () => location.hash.startsWith('#check') && S ? F : SU;
 document.addEventListener('input', e => { const v = e.target.value; switch (e.target.id) { case 'st': F.st = v; break; case 'hr': F.hr = v; break; case 'rd': R.d = v; break; case 'rk': R.km = v; break; case 'rt': R.t = v; break; case 'rh': R.hr = v; break; case 'avg': SU.avg = v; break; case 'code': { const was = !!FL.readCode(SU.code); SU.code = v; if (was !== !!FL.readCode(v)) draw(); break; } } });
 document.addEventListener('change', e => { if (e.target.id === 'pic') { const f = [...e.target.files].slice(0, 8); e.target.value = ''; if (f.length) imRead(f); return; } if (e.target.dataset.d) return imType(e.target); if (e.target.id === 'file' && e.target.files[0]) { restore(e.target.files[0]); e.target.value = ''; } if (e.target.id === 'st') { const n = parseInt(F.st.replace(/[^\d]/g, ''), 10); if (n >= 0) { F.st = fmt(n); e.target.value = F.st; } } if (e.target.id === 'minst') { const n = parseInt(e.target.value.replace(/[^\d]/g, ''), 10); if (!e.target.value.trim()) S.setup.min = null; else if (n >= 1000 && n <= 15000) { S.setup.min = n; if (!Object.keys(S.hist).length) S.setup.base = FL.fromMin(n); } else return toast('Type a number from 1,000 to 15,000'); save(); const m = FL.minOf(S); toast(!S.setup.min ? 'Minimum removed' : m < S.setup.min ? 'Kept at ' + fmt(m) + ', based on your past steps' : 'Minimum saved'); draw(); } if (e.target.id === 'lim') { const n = parseInt(e.target.value.replace(/[^\d]/g, ''), 10); if (!e.target.value.trim()) S.setup.limit = null; else if (n >= 500 && n <= 20000) S.setup.limit = n; else return toast('Type a number from 500 to 20,000'); save(); toast('Limit saved'); draw(); } });
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-zone],[data-sore],[data-flag],[data-leg],[data-sl],[data-savecheck],[data-torun],[data-feel],[data-saverun],[data-delrun],[data-week],[data-rday],[data-kma],[data-kmb],[data-backup],[data-wipe],[data-start],[data-sdays],[data-checked],[data-closeup],[data-talked],[data-skip],[data-q],[data-send],[data-clearchat],[data-sharelog],[data-install],[data-pick],[data-cd],[data-cdn],[data-age],[data-shot],[data-im],[data-imday],[data-imrev],[data-imkeep],[data-push],[data-pf],[data-ph]'); if (!b) return; const q = b.dataset, f = form();
+  const b = e.target.closest('[data-zone],[data-sore],[data-flag],[data-gym],[data-leg],[data-sl],[data-savecheck],[data-torun],[data-feel],[data-saverun],[data-delrun],[data-week],[data-rday],[data-kma],[data-kmb],[data-backup],[data-wipe],[data-start],[data-sdays],[data-checked],[data-closeup],[data-talked],[data-skip],[data-q],[data-send],[data-clearchat],[data-sharelog],[data-install],[data-pick],[data-cd],[data-cdn],[data-age],[data-shot],[data-im],[data-imday],[data-imrev],[data-imkeep],[data-push],[data-pf],[data-ph]'); if (!b) return; const q = b.dataset, f = form();
   if (q.zone || q.sore) { const k = q.zone || q.sore; if (k === 'none') { f.none = !f.none; f.sore = []; f.flag = false; } else { f.none = false; f.sore = f.sore.includes(k) ? f.sore.filter(z => z !== k) : [...f.sore, k]; } }
-  else if (q.flag) f.flag = q.flag === '1'; else if (q.leg) f.leg = +q.leg; else if (q.sl) f.sl = FL.clamp(f.sl + .5 * +q.sl, 0, 14); else if (q.sdays) SU.days = +q.sdays; else if (q.feel) R.feel = +q.feel;
+  else if (q.flag) f.flag = q.flag === '1'; else if (q.gym) f.gym = q.gym === '1'; else if (q.leg) f.leg = +q.leg; else if (q.sl) f.sl = FL.clamp(f.sl + .5 * +q.sl, 0, 14); else if (q.sdays) SU.days = +q.sdays; else if (q.feel) R.feel = +q.feel;
   else if (q.rday) { const o = S ? S.setup : SU, d = +q.rday; o.runDays = o.runDays.includes(d) ? o.runDays.filter(x => x !== d) : [...o.runDays, d].sort(); if (S) save(); }
   else if (q.kma || q.kmb) { const o = S ? S.setup : SU, i = q.kma ? 0 : 1; o.km[i] = FL.clamp(o.km[i] + .5 * +(q.kma || q.kmb), 1, 30); if (S) save(); }
   else if (q.savecheck) return saveCheck(); else if (q.saverun) return saveRun(); else if (q.start) return start(); else if (q.backup) return void backup(); else if (q.pick) return $('file').click();
