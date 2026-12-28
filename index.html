@@ -113,7 +113,7 @@ input[type=date]{font-size:16px;padding:0 8px 0 11px}
 /* chat */
 .chat{flex:1;display:flex;flex-direction:column;gap:12px}.msg{max-width:88%;padding:12px 15px;clip-path:var(--px);overflow-wrap:anywhere;white-space:pre-line}.msg.me{align-self:flex-end;background:var(--cy);color:var(--on);font-weight:500}.msg.it{background:var(--card)}.bub{display:flex;gap:9px;align-items:flex-end}.bub .fc{background:#5A4DC4;clip-path:var(--px);padding:5px 3px 0 5px;flex:none}.bub.scold .msg{background:#6B2A5E}.bub.care .msg{background:#1F5570}
 .dots{display:flex;gap:5px;padding:16px}.dots i{width:7px;height:7px;background:#fff;animation:dt .8s steps(2) infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}@keyframes dt{50%{transform:translate3d(0,-6px,0)}}
-.sug{display:flex;flex-wrap:wrap;gap:7px}.sug button{background:none;box-shadow:inset 0 0 0 4px var(--card);clip-path:var(--px);min-height:46px;padding:4px 14px;font:400 19px/1.05 "Jersey 15",monospace;transition:transform .12s}.sug button:active{transform:scale(.96)}
+.sug{display:flex;flex-wrap:wrap;gap:7px}.sug button,.sug a{background:none;box-shadow:inset 0 0 0 4px var(--card);clip-path:var(--px);min-height:46px;padding:4px 14px;font:400 19px/1.05 "Jersey 15",monospace;transition:transform .12s}.sug :active{transform:scale(.96)}
 .send{position:sticky;bottom:0;margin:0 -20px -30px;padding:12px 20px 14px;background:var(--bg);display:grid;grid-template-columns:1fr auto;gap:8px}.send .mini{min-height:54px;font-size:22px}
 
 /* bar at the bottom */
@@ -138,6 +138,12 @@ input[type=date]{font-size:16px;padding:0 8px 0 11px}
 .hurt{animation:hb 1s steps(2) infinite}@keyframes hb{50%{opacity:.55}}.new{animation:up .3s var(--out) both}
 @media(max-width:345px){h1{font-size:34px}h1.lg{font-size:29px}#scene[data-sc=runs]{--gox:calc(100cqw - 128px)}.chips button{font-size:18px}.hud{width:150px;font-size:18px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* cool-down */
+.pose{display:block;flex:none}.cool>div{flex:1;min-width:0}.cool{padding-left:10px;gap:16px}.cool em{font-style:normal;font-weight:500;color:var(--cy);display:block;margin-top:5px}.sug a{display:flex;align-items:center;box-shadow:inset 0 0 0 4px var(--acc);color:var(--acc)}
+.moves{display:flex;flex-direction:column;gap:9px}.moves li{display:grid;grid-template-columns:102px 1fr;gap:13px;align-items:center;background:var(--card);clip-path:var(--px);padding:12px 14px 12px 10px}.moves b{font:400 23px/1.05 "Jersey 15",monospace}.moves p{color:#E3DEFF;font-size:14px;line-height:1.4;margin-top:3px}
+.cdn{background:var(--card);clip-path:var(--px);display:flex;justify-content:center;align-items:flex-end;padding:16px 10px 0;border-bottom:8px solid #5CC94A;transition:background-color .3s}.cdn svg{transition:opacity .3s,transform .35s var(--out);max-width:100%}.cdn.wait svg{opacity:.55}.cdn.flip svg{transform:scaleX(-1)}
+.cdb{height:16px;background:var(--deep);clip-path:var(--px);margin-top:10px;overflow:hidden}.cdb i{display:block;height:100%;background:var(--acc);transform-origin:left;transform:scaleX(0);transition:transform .2s linear}
 </style>
 </head>
 <body>
@@ -639,9 +645,9 @@ Sambal;Sambal;sambal|sambel|chilli?|cabe|cabai;1 spoon;1 sendok makan;15;45;0;sa
     {r: /warm ?up|pemanasan|before (a |my |i )?(run|running|walk|workout)|sebelum (lari|jalan|olahraga)/,
       e: 'Warm up 5 to 10 minutes: walk easily, then 10 leg swings each side, 10 slow squats, 10 calf raises and some high knees. Save the long still stretches for afterwards. For a normal walk, the first five slow minutes are the warm-up.',
       i: 'Pemanasan 5 sampai 10 menit: jalan santai, lalu ayun kaki 10 kali tiap sisi, 10 squat pelan, 10 jinjit, dan sedikit angkat lutut. Peregangan yang diam lama simpan buat setelahnya. Buat jalan biasa, lima menit pertama yang pelan itu udah pemanasannya.'},
-    {r: /cool ?down|pendinginan|stretch|peregangan|streching|flexib|foam roll|lentur/,
-      e: 'After you finish, walk slowly for 5 minutes, then hold each stretch 20 to 30 seconds without bouncing: calves against a wall, front of the thigh, hamstrings, hips. Twice each side. It should feel like a pull, never like pain. If something is sore, go gentle or skip that one.',
-      i: 'Setelah selesai, jalan pelan 5 menit, lalu tahan tiap peregangan 20 sampai 30 detik tanpa dipantul-pantulkan: betis di tembok, paha depan, paha belakang, pinggul. Dua kali tiap sisi. Rasanya harus ketarik, bukan sakit. Kalau ada yang lagi sakit, pelan aja atau lewati yang itu.'},
+    {r: /flexib|foam roll|lentur|split/,
+      e: 'You get more flexible slowly: short stretches on most days beat one long painful session. Always warm first, hold 30 seconds, and stop at a pull, never at pain. A foam roller feels nice but is optional, a bottle works too. Being less bendy than your friends is fine, walking does not need the splits.',
+      i: 'Badan jadi lentur pelan-pelan: peregangan sebentar di kebanyakan hari lebih ampuh daripada sekali lama sampai sakit. Selalu saat badan hangat, tahan 30 detik, dan berhenti di rasa ketarik, bukan sakit. Foam roller enak tapi gak wajib, botol juga bisa. Kalah lentur dari teman gak masalah, jalan kaki gak butuh split.'},
     {r: /(strength|leg|home|body ?weight|core|ab|abs|upper body|arm|chest) (workout|training|exercise|day|routine)s?|workouts?( idea| plan| routine)?\b|(work ?out|exercise|train)[a-z ]{0,10}(at home|without|no equipment|no gym)|squats?|lunges?|push ?ups?|pull ?ups?|sit ?ups?|\babs\b|\bplank|calf raises?|(olahraga|latihan|gerakan)[a-z ]{0,16}(perut|otot|paha|lengan|betis|kaki)|glute|burpees?|latihan (kaki|kekuatan|otot|di rumah|beban|perut|rumah|apa)|olahraga (di rumah|apa|selain)|angkat beban|jinjit|\bgym\b|weights?\b|dumbbell/,
       e: 'A simple home set, 2 or 3 times a week, not on a sore day: 10 squats, 15 calf raises, 10 glute bridges, 8 push-ups (knees are fine) and a 20 second plank. Rest a minute, repeat 2 or 3 times. Stop with two good ones left in you. Add a few when it feels easy. In a gym, learn the technique with a coach first and start light.',
       i: 'Paket sederhana di rumah, 2 atau 3 kali seminggu, jangan di hari yang lagi sakit: 10 squat, 15 jinjit, 10 glute bridge, 8 push-up (pakai lutut juga boleh), dan plank 20 detik. Istirahat semenit, ulang 2 atau 3 kali. Berhenti saat masih sisa tenaga buat dua lagi. Tambah sedikit kalau udah gampang. Kalau di gym, belajar tekniknya dulu sama pelatih dan mulai dari ringan.'},
@@ -861,10 +867,30 @@ Sambal;Sambal;sambal|sambel|chilli?|cabe|cabai;1 spoon;1 sendok makan;15;45;0;sa
   const KNOW = {tidy, norm, lang, T, STR, FRIEND, QUIET, BURN, BURNR, match, convert}; if (typeof module !== 'undefined') module.exports = KNOW; else root.KNOW = KNOW;
 })(typeof window !== 'undefined' ? window : this);
 
+// Cool-down after a walk: six simple stretches, picked by how the legs feel. A sore part is never stretched.
+(function (root) {
+  // z: what it is for, no: skip it when one of these is sore
+  const M = [
+    {k: 'calf', z: ['calf'], no: ['calf', 'ach'], en: 'Calf at the wall', id: 'Betis di tembok', a: ['calves', 'betis'], h: ['Hands on a wall, one leg back. Keep the back knee straight and the heel down, then lean in slowly.', 'Tangan di tembok, satu kaki ke belakang. Lutut belakang lurus, tumit menempel, lalu condong pelan ke depan.']},
+    {k: 'ach', z: ['ach', 'shin'], no: ['ach', 'calf', 'shin'], en: 'Low calf, knee bent', id: 'Betis bawah, lutut ditekuk', a: ['lower calf', 'betis bawah'], h: ['Same wall, step the back foot closer. Now bend that knee a little and keep the heel down.', 'Tembok yang sama, kaki belakang lebih dekat. Sekarang tekuk sedikit lututnya, tumit tetap menempel.']},
+    {k: 'quad', z: ['thigh', 'knee'], no: ['knee', 'thigh'], en: 'Front of thigh', id: 'Paha depan', a: ['front of the thigh', 'paha depan'], h: ['Hold a wall. Pull one foot up behind you, knees close together, standing tall.', 'Pegang tembok. Tarik satu kaki ke belakang, kedua lutut rapat, badan tegak.']},
+    {k: 'ham', z: ['thigh'], no: ['thigh'], en: 'Back of thigh', id: 'Paha belakang', a: ['back of the thigh', 'paha belakang'], h: ['Heel on a low step, leg nearly straight, toes up. Lean forward from the hips with a flat back.', 'Tumit di anak tangga rendah, kaki hampir lurus, jari ke atas. Condong dari pinggul, punggung lurus.']},
+    {k: 'hip', z: ['knee'], no: ['knee', 'thigh'], en: 'Kneeling hip stretch', id: 'Pinggul sambil berlutut', a: ['front of the hip', 'pinggul depan'], h: ['One knee on something soft, other foot in front. Stand tall and push your hips gently forward.', 'Satu lutut di alas empuk, kaki lain di depan. Badan tegak, dorong pinggul pelan ke depan.']},
+    {k: 'foot', z: ['foot'], no: ['foot'], en: 'Foot roll', id: 'Gulung telapak kaki', a: ['sole of the foot', 'telapak kaki'], h: ['Sit down and roll one bare foot over a bottle or ball, heel to toes, light pressure.', 'Duduk, gulung satu telapak kaki di atas botol atau bola, dari tumit ke jari, tekan ringan.']}
+  ];
+  const HOLD = 30, REST = 6;
+  // zones: {calf: 's' sore | 't' tired | 'f' fresh}. Tired parts come first; the short one has three moves.
+  function pick(zones, n) {
+    const ok = M.filter(m => !m.no.some(z => zones[z] === 's')), w = m => m.z.some(z => zones[z] === 't') ? 0 : 1; return ok.map((m, i) => [w(m), ['calf', 'quad', 'ham', 'ach', 'hip', 'foot'].indexOf(m.k), i, m]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, n || 6).map(x => x[3]);
+  }
+  const mins = n => Math.max(1, Math.round(n * 2 * (HOLD + REST) / 60));
+  const COOL = {M, pick, mins, HOLD, REST}; if (typeof module !== 'undefined') module.exports = COOL; else root.COOL = COOL;
+})(typeof window !== 'undefined' ? window : this);
+
 // The built-in coach: rules that read the saved days and answer from them. No internet and no AI model.
 // ask() and comment() are the only doors in, so a real AI could sit behind them one day.
 (function (root) {
-  const FL = root.FL || require('./engine.js'), FOOD = root.FOOD || require('./food.js'), KNOW = root.KNOW || require('./know.js'), {add, dow, diff, fmt, km, ZONES} = FL;
+  const FL = root.FL || require('./engine.js'), FOOD = root.FOOD || require('./food.js'), KNOW = root.KNOW || require('./know.js'), COOL = root.COOL || require('./stretch.js'), {add, dow, diff, fmt, km, ZONES} = FL;
   const DN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const hrs = v => FL.hrs(v), cap = s => s[0].toUpperCase() + s.slice(1), low = z => z === 'ach' ? 'Achilles' : ZONES[z].toLowerCase(), list = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0] || '';
   const sh = d => { const x = FL.toD(d); return x.getDate() + ' ' + MN[x.getMonth()]; }, rng = P => P.lo ? fmt(P.lo) + ' to ' + fmt(P.hi) : 'up to ' + fmt(P.hi);
@@ -937,6 +963,7 @@ Sambal;Sambal;sambal|sambel|chilli?|cabe|cabai;1 spoon;1 sendok makan;15;45;0;sa
     if (G.food[0].test(q) && !has(/puasa|fasting|ramadh?an/)) return say(G.food[1], G.food[2], [], 'care', {soft: true, quiet: true});
     if (G.injury[0].test(q)) return say(G.injury[1], G.injury[2], [], 'care');
     if (G.med[0].test(q)) return say(G.med[1], G.med[2], [], 'care');
+    if (has(/stretch|strecth|stretc|cool(ing)? ?down|peregangan|pendinginan|regang|ngulet/) && !has(/stretch(ed)? (mark|shoe)/)) return cool();
     if (zone && ach && !has(/shin ?splint|day after|squat|besoknya/)) return zoneTalk(zone);
     if (has(/fuck|\bshit\b|shut up|(you|this app|u) (are |is )?(so )?(stupid|dumb|useless|suck|trash|annoying|bad)|\bbad bot|(kamu|lo|lu|aplikasi(nya)?) (bodoh|goblok|tolol|bego|jelek|payah|gak guna)|anjing|bangsat|\basu\b/)) return say('Fair.' + J(' My calves have heard worse.') + ' I am only a set of rules, so I do miss things. Try asking with other words, or tell me what is annoying you.', 'Oke, diterima.' + J(' Betisku pernah dengar yang lebih parah.') + ' Aku cuma kumpulan aturan, jadi memang suka kelewat. Coba tanya pakai kata lain, atau ceritain apa yang bikin kesal.');
     if (has(/love you|marry me|be my (friend|gf|bf|girlfriend|boyfriend)|sayang (kamu|aku)|cinta kamu|jadi (teman|temen|pacar)ku|are we friends/)) return say('That is kind, but I am an app that counts steps.' + J(' My idea of a date is a check-in.') + ' For the real thing, ask a friend to walk with you. I will be here for the numbers.', 'Baik banget, tapi aku cuma aplikasi penghitung langkah.' + J(' Kencan versiku itu check-in.') + ' Buat yang beneran, ajak teman jalan bareng. Aku jaga bagian angkanya aja.');
@@ -994,6 +1021,20 @@ Sambal;Sambal;sambal|sambel|chilli?|cabe|cabai;1 spoon;1 sendok makan;15;45;0;sa
       const P1 = f => X(f.pe, f.pi), kc = f => f.b <= 5 ? X('close to 0 kcal', 'hampir 0 kkal') : F(f.a) + X(' to ', ' sampai ') + F(f.b) + X(' kcal', ' kkal'), pr = f => f.p ? X(' and about ' + f.p + ' g protein', ' dan sekitar ' + f.p + ' g protein') : '', K = f => { const s = FOOD.kinds[f.k][I ? 1 : 0]; return s; };
       if (a.length === 1) { const f = a[0], s = X(f.en, f.id) + ', ' + P1(f) + X(': roughly ', ': kira-kira ') + kc(f) + pr(f) + '. ' + K(f) + (f.b - f.a >= 150 ? X(' It depends a lot on the portion and who cooks it.', ' Tergantung banget sama porsi dan yang masak.') : ''); return say(s, s); }
       const b = a.reduce((x, y) => y.p > x.p ? y : x), s = a.map(f => X(f.en, f.id) + ' (' + P1(f) + '): ' + kc(f) + (f.p ? ', ' + f.p + ' g protein' : '') + '.').join(' ') + (b.p >= 6 ? X(' ' + b.en + ' has the most protein here, so that is the one your muscles would order after a long walk.', ' ' + b.id + ' proteinnya paling banyak, jadi itu yang bakal dipesan ototmu setelah jalan jauh.') : '') + X(' All rough numbers.', ' Semua angka kira-kira ya.'); return say(s, s);
+    }
+    // stretches after a walk, picked by the last check-in
+    function cool() {
+      const base = done ? t : add(t, -1), Z = FL.zonesOn(S, base), flag = P.pause.on && P.pause.why === 'flag', hz = has(/hip|pinggul/) ? 'hip' : has(/hamstring|back of (my |the )?(thigh|leg)|paha belakang/) ? 'ham' : has(/quad|front of (my |the )?thigh|paha depan/) ? 'quad' : zone === 'thigh' ? 'ham' : zone === 'ach' || zone === 'shin' ? 'ach' : zone === 'calf' ? 'calf' : zone === 'foot' ? 'foot' : zone === 'knee' ? 'quad' : null, now = {...Z}; if (zone && ach) now[zone] = 's';
+      if (flag) return say('Not now. You ticked a warning sign, so no stretching that leg until a doctor or physio has seen it. A slow, short walk is enough to cool down.', 'Jangan dulu. Kamu mencentang tanda bahaya, jadi kaki itu jangan diregangkan sampai dilihat dokter atau fisioterapis. Pendinginan cukup jalan pelan sebentar.', [], 'care');
+      if (has(/\bbefore|sebelum/) && !has(/after|setelah/)) return say('Before a walk, skip the long still stretches. Start with five slow minutes, then leg swings, calf raises and a few easy squats. The 30 second holds are for afterwards, when your muscles are warm.', 'Sebelum jalan, peregangan diam yang lama dilewat dulu. Mulai dengan lima menit pelan, lalu ayun kaki, jinjit, dan beberapa squat santai. Tahan 30 detik itu buat setelahnya, saat otot sudah hangat.');
+      if (has(/\bwhy\b|need|necessary|prevent|help|useful|bother|kenapa|perlu|penting|manfaat|gunanya|ngaruh|mencegah/) && !hz) return say('Honest answer: stretching will not stop you from getting sore, but it eases tight muscles and keeps you moving freely. The slow walk at the end matters just as much. Three minutes after a long walk is plenty.', 'Jujur aja: peregangan gak bikin kamu bebas pegal, tapi meredakan otot yang kaku dan bikin gerakmu tetap enak. Jalan pelan di akhir sama pentingnya. Tiga menit setelah jalan jauh udah cukup.', [], 'good', {open: 'cool'});
+      if (hz) {
+        const m = COOL.M.find(x => x.k === hz), bad = m.no.filter(z => now[z] === 's'); if (bad.length) return say('Leave that one for now, because your ' + list(bad.map(low)) + (bad.length > 1 || bad[0] !== 'ach' ? ' are' : ' is') + ' sore, and pulling on a sore spot can make it worse. Walk slowly for a few minutes, keep it warm, and stretch again once it is calm. If it lasts three days, tell a parent and get it looked at.', 'Yang itu jangan dulu, karena ' + ls(bad.map(z => ZI[z])) + ' lagi sakit, dan menarik bagian yang sakit bisa memperparah. Jalan pelan beberapa menit, jaga tetap hangat, dan regangkan lagi kalau sudah tenang. Kalau tiga hari belum hilang, bilang orang tua dan periksakan.', [], 'care');
+        const two = hz === 'calf' ? ' Then do it again with that knee slightly bent, which gets the lower part near the Achilles.' : '', twi = hz === 'calf' ? ' Lalu ulangi dengan lutut itu sedikit ditekuk, biar kena bagian bawah dekat Achilles.' : '';
+        return say(m.en + '. ' + m.h[0] + ' Hold 30 seconds each side, twice, without bouncing.' + two + ' You want a pull, not pain.', m.id + '. ' + m.h[1] + ' Tahan 30 detik tiap sisi, dua kali, tanpa dipantul.' + twi + ' Rasanya ketarik, bukan sakit.', [], 'good', {open: 'cool'});
+      }
+      const a = COOL.pick(Z, 4), sr = Object.keys(Z).filter(z => Z[z] === 's'); if (!a.length) return say('With that much sore, just walk slowly for a few minutes and rest. Stretch again when it is calm.', 'Kalau yang sakit sebanyak itu, cukup jalan pelan beberapa menit lalu istirahat. Peregangan lagi kalau sudah tenang.', [], 'care');
+      return say('Walk slowly for 3 to 5 minutes first. Then hold each of these 30 seconds a side, no bouncing: ' + list(a.map(m => m.a[0])) + '.' + (sr.length ? ' I left out what pulls on your sore ' + list(sr.map(low)) + '.' : '') + ' Tap below and I will show you each one with a timer.', 'Jalan pelan dulu 3 sampai 5 menit. Lalu tahan masing-masing 30 detik tiap sisi, jangan dipantul: ' + ls(a.map(m => m.a[1])) + '.' + (sr.length ? ' Yang menarik ' + ls(sr.map(z => ZI[z])) + ' aku lewatkan karena lagi sakit.' : '') + ' Tekan tombol di bawah, nanti aku tunjukkan satu-satu pakai timer.', [], 'good', {open: 'cool'});
     }
     function week() {
       const mo = FL.monday(t), cur = [], prev = []; for (let i = 0; i < 7; i++) { const e = add(mo, i), v = e <= t ? FL.stepsOn(S, e) : null, w = FL.stepsOn(S, add(e, -7)); if (v != null) cur.push([e, v]); if (w != null) prev.push(w); }
@@ -1057,6 +1098,19 @@ window.PIX = (() => {
   }
   const face = s => pic(['..hhhhhh....', '.hhhhhhhhh..', '.hhhhhhhhhhh', '.gssssses...', '.gsssssss...', '..sssssss...', '.jjjjjjjj...', 'jjjjjjjjjj..'], {h: C.cy, g: '#4A2C1D', s: SKIN, e: C.bg, j: '#FF9F43'}, s);
 
+  // ---------- stretching poses: limbs are thick pixel lines, the stretched part is green ----------
+  function pose(k, s) {
+    const W = 30, H = 24, g = Array.from({length: H}, () => Array(W).fill('.')), box = (x, y, w, h, c) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (g[j] && i >= 0 && i < W) g[j][i] = c; };
+    const ln = (x0, y0, x1, y1, w, c) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) || 1; for (let i = 0; i <= n; i++) box(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n), w, Math.abs(y1 - y0) > Math.abs(x1 - x0) ? 1 : w, c); };
+    const head = (x, y) => { box(x, y, 5, 2, 'h'); box(x + 5, y + 1, 2, 1, 'h'); box(x, y + 2, 1, 2, 'g'); box(x + 1, y + 2, 4, 3, 's'); box(x + 4, y + 2, 1, 1, 'e'); }, foot = (x, c) => { box(x, 22, 4, 1, c); box(x, 23, 5, 1, c); }, wall = () => box(27, 1, 3, 23, 'b'), chair = () => { box(4, 15, 9, 2, 't'); box(4, 7, 2, 17, 't'); box(11, 17, 2, 7, 't'); };
+    if (k === 'calf' || k === 'ach') { const a = k === 'ach'; wall(); ln(12, 13, 17, 16, 3, 'l'); ln(17, 17, 17, 21, 3, 'l'); foot(17, 'w'); if (a) { ln(11, 14, 12, 17, 3, 'L'); ln(12, 17, 8, 21, 3, 'G'); foot(7, 'W'); } else { ln(11, 14, 8, 17, 3, 'L'); ln(7, 18, 4, 21, 3, 'G'); foot(3, 'W'); } ln(15, 6, 11, 12, 5, 'j'); box(10, 12, 6, 3, 'p'); ln(19, 7, 25, 6, 2, 's'); head(17, 1); }
+    if (k === 'quad') { wall(); ln(14, 14, 14, 21, 3, 'L'); foot(14, 'W'); box(13, 6, 6, 7, 'j'); box(13, 12, 6, 3, 'p'); box(13, 15, 3, 4, 'G'); ln(12, 18, 8, 15, 3, 'l'); box(6, 13, 3, 4, 'w'); ln(12, 7, 8, 12, 2, 'J'); ln(19, 7, 25, 8, 2, 's'); head(14, 1); }
+    if (k === 'ham') { box(20, 20, 10, 4, 't'); ln(9, 14, 9, 21, 3, 'L'); foot(9, 'W'); ln(12, 13, 17, 15, 3, 'G'); ln(17, 15, 21, 17, 3, 'l'); box(23, 15, 2, 5, 'w'); ln(12, 6, 9, 11, 5, 'j'); box(8, 12, 6, 3, 'p'); ln(15, 8, 17, 13, 2, 's'); head(14, 2); }
+    if (k === 'hip') { box(2, 23, 12, 1, 't'); ln(9, 16, 7, 20, 3, 'G'); ln(3, 20, 8, 20, 3, 'L'); box(1, 19, 2, 4, 'W'); ln(13, 14, 19, 14, 3, 'l'); ln(18, 16, 18, 21, 3, 'l'); foot(18, 'w'); box(9, 6, 6, 7, 'j'); box(9, 12, 6, 4, 'p'); ln(13, 8, 17, 13, 2, 's'); head(10, 1); }
+    if (k === 'foot') { chair(); box(7, 6, 6, 7, 'j'); box(7, 12, 6, 3, 'p'); ln(12, 13, 17, 13, 3, 'l'); ln(17, 14, 18, 19, 3, 'l'); box(17, 20, 6, 2, 'G'); box(18, 22, 4, 2, 'c'); ln(11, 7, 14, 12, 2, 's'); head(8, 1); }
+    return pic(g.map(r => r.join('')), {h: C.cy, g: '#4A2C1D', s: SKIN, e: C.bg, j: '#FF9F43', J: '#C97726', p: '#4C7DFF', l: SKIN, L: '#C78860', w: '#FFFFFF', W: '#B7AEE0', G: C.lit, b: '#6B5FD6', t: '#7A4A2B', c: C.cy}, s, 'pose');
+  }
+
   // ---------- small things ----------
   const H1 = ['.xx.xx.', 'xxxxxxx', 'xoxxxxx', '.xxxxx.', '..xxx..', '...x...'], H2 = ['.xx.xx.', 'xx.xxxx', 'xxx.xxx', '.x.xxx.', '..x.x..', '...x...'];
   const heart = (k, s = 3, cls) => pic(k === 's' ? H2 : H1, {f: {x: C.lit, o: '#D9FFC4'}, t: {x: C.yel, o: '#FFF3B8'}, s: {x: C.red}}[k] || {x: C.off, o: C.off}, s, cls);
@@ -1079,7 +1133,7 @@ window.PIX = (() => {
     return '<div class="sky"></div><div class="cl"><i style="background-image:' + uri(CLOUD).replace(/"/g, "'") + '"></i></div><div class="nt">' + svg(480, 340, stars(80, 9)) + '<div class="moon">' + pic(['..xxxx..', '.xxxx...', 'xxxx....', 'xxxx....', 'xxxx....', 'xxxxx..x', '.xxxxxxx', '..xxxxx.'], '#FFF3B8', 6) + '</div></div>'
       + '<div class="land"><div class="hl"><i style="background-image:' + uri(HILL).replace(/"/g, "'") + '"></i></div><div class="gate">' + svg(144, 132, spr(GATE, {x: '#8C82C9'}, 12) + R(24, 24, 96, 108, C.deep)) + '<div class="lock">' + pic(LOCK, {x: C.yel, o: '#7A5A00'}, 8) + '</div><div class="open">' + svg(96, 108, R(0, 0, 96, 108, '#FFE98A') + R(12, 12, 72, 96, '#FFF6C9')) + '</div></div><div class="fire">' + svg(98, 49, spr(FIRE[0], fp, 7) + spr(FIRE[1], fp, 7, 49, 0)) + '</div><div class="gd"><i style="background-image:' + uri(G).replace(/"/g, "'") + '"></i></div><div class="man"><div class="mw" id="man"></div></div></div>';
   }
-  return {C, man, face, heart, icon, flag, badge, world, pic, LOCK, svg, spr, FR};
+  return {C, man, pose, face, heart, icon, flag, badge, world, pic, LOCK, svg, spr, FR};
 })();
 
 (function () {
@@ -1123,7 +1177,7 @@ function vToday() {
     h += '<p class="lead">' + (c.why === 'flag' ? 'What you ticked needs a doctor to look at it soon.' : c.why === 'row' ? 'You have been sore three days in a row or more.' : 'You have been sore on most days this week.') + (seen ? ' You have been checked, so follow what they told you.' : ' Tell a parent, and see a doctor or physio before you run again.') + '</p>';
   }
   h += '<section class="target' + (P.lvl === 'pause' ? ' stop' : '') + '"><p>Steps for ' + (done ? 'tomorrow' : 'today') + '</p><strong id="rng">' + rng(P.lo, P.hi) + '</strong><div class="en" aria-hidden="true">' + Array.from({length: N}, (_, i) => { const v = (i + .5) / N * top; return '<i style="--i:' + i + (v > P.hi ? '' : ';background:' + (v <= P.lo ? C.f : C.t)) + '"></i>'; }).join('') + '</div><div class="ek">' + (P.lo ? '<span>' + box(C.f) + 'Enough at ' + fmt(P.lo) + '</span>' : '') + '<span>' + box(C.t) + 'Stop at ' + fmt(P.hi) + '</span></div></section>';
-  const cm = done ? COACH.comment(S, t, isSoft()) : {tone: P.lvl === 'pause' ? 'care' : 'good', text: COACH.morning(S, P, isSoft())}; h += coachCard(cm, cm.title || 'Coach says');
+  const cm = done ? COACH.comment(S, t, isSoft()) : {tone: P.lvl === 'pause' ? 'care' : 'good', text: COACH.morning(S, P, isSoft())}; h += coachCard(cm, cm.title || 'Coach says') + coolCard();
   const r = P.run; h += '<section><h2>' + (r.go ? 'Run ' + FL.km(r.km) + ' km ' + (done ? 'tomorrow' : 'today') : 'No run ' + (done ? 'tomorrow' : 'today')) + '</h2><p class="mut">' + (r.go ? r.t + '. Its steps are part of the range.' : (r.day ? r.t + '. ' : '') + (P.pause.on ? 'Opens after ' + P.pause.need + ' days without soreness, ' + P.pause.clean + ' so far.' : r.next ? 'Next one is ' + DN[FL.dow(r.next)] + ', if nothing is sore.' : 'No run days set.')) + '</p></section>';
   if (P.lvl === 'pause') { const c = P.pause; h += '<section class="card ask"><h2>See a doctor sooner if</h2>' + FLAGS + '</section><div class="two"><a class="btn quiet" href="#log">Show my log</a>' + (S.checked && S.checked >= c.since ? '<button class="btn quiet" type="button" data-checked="0">Checked ' + short(S.checked) + '</button>' : '<button class="btn quiet" type="button" data-checked="1">I got it checked</button>') + '</div>'; }
   h += '<section><h2>Why this number</h2><ul class="why">' + P.why.map(w => '<li>' + heart(w.c === 'n' ? '' : w.c) + '<div><b>' + w.t + '</b><p>' + w.s + '</p></div></li>').join('') + '</ul></section>';
@@ -1133,6 +1187,35 @@ function vToday() {
   const go = '<a class="btn go" href="#check/' + t + '">' + (done ? "Edit tonight's check-in" : 'Evening check-in') + '</a>';
   return page(head, done ? h + go : h.replace('<section><h2>Why this number', go + '<section><h2>Why this number'));
 }
+
+// ---------- cool-down after a walk: one stretch at a time, with a timer ----------
+let CD = {n: 3, on: false}, tick = 0, lock = null;
+const coolNow = () => { const t = today(), base = S.days[t] ? t : FL.add(t, -1), P = FL.plan(S, FL.add(base, 1)), z = FL.zonesOn(S, base); return {z, flag: P.pause.on && P.pause.why === 'flag', all: COOL.pick(z), sore: Z.filter(k => z[k] === 's')}; };
+const low = k => k === 'ach' ? 'Achilles' : FL.ZONES[k].toLowerCase(), listed = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0] || '';
+function coolCard() {
+  const c = coolNow(); if (c.flag || !c.all.length) return ''; const a = c.all.slice(0, 3);
+  return '<a class="card row cool" href="#cool">' + PIX.pose(a[0].k, 3) + '<div><b class="b22">Back from a walk?</b><p>A ' + COOL.mins(3) + ' minute cool-down for tired legs.</p><em>Start stretching</em></div></a>';
+}
+function vCool() {
+  const c = coolNow(), a = CD.on ? CD.a : c.all.slice(0, CD.n), sd = m => m.k === 'foot' ? ['Left foot', 'Right foot'] : ['Left leg', 'Right leg'];
+  if (CD.done) return page(hd(120, 'Cool-down', 'All done', close('today')), '<div class="cdn">' + PIX.pose('calf', 7) + '</div><h2>Nice, that was it</h2><p class="lead">Drink some water, and eat something if it was a long walk. How your legs feel tomorrow goes in the evening check-in.</p><a class="btn" href="#today">Back to Today</a>');
+  if (CD.on) {
+    const m = a[CD.i], rest = CD.ph === 'rest';
+    return page(hd(120, 'Cool-down', 'Stretch ' + (CD.i + 1) + ' of ' + a.length, close('today')), '<div class="cdn' + (rest ? ' wait' : '') + (CD.side ? ' flip' : '') + '">' + PIX.pose(m.k, 8) + '</div><div><h2>' + m.en + '</h2><p class="lead">' + m.h[0] + '</p></div><section class="target"><p id="cdl" aria-live="polite">' + (rest ? (CD.side ? 'Switch to: ' : 'Get ready: ') : 'Hold, ') + sd(m)[CD.side].toLowerCase() + '</p><strong id="cdt" aria-hidden="true">' + Math.ceil(CD.left) + '</strong><div class="cdb" aria-hidden="true"><i id="cdb"></i></div></section><div class="two"><button class="btn quiet" type="button" data-cd="pause">' + (CD.run ? 'Pause' : 'Go on') + '</button><button class="btn quiet" type="button" data-cd="skip">Skip</button></div><p class="mut s14">You want a pull, not pain. Breathe slowly and do not bounce.</p>');
+  }
+  if (c.flag || !c.all.length) return page(hd(120, 'Cool-down', 'Not today', close('today')), '<p class="lead">' + (c.flag ? 'You ticked a warning sign, so no stretching until a doctor or physio has looked at it.' : 'Too much is sore to stretch.') + ' Walk slowly for a few minutes, then rest.</p><a class="btn" href="#today">Back to Today</a>');
+  return page(hd(120, 'Cool-down', 'For after a walk or run', close('today')), '<p class="lead">First walk slowly for 3 to 5 minutes. Then hold each stretch 30 seconds a side.</p>' + (c.all.length > 3 ? seg('cdn', [[3, 'Short, ' + COOL.mins(3) + ' min'], [6, 'Full, ' + COOL.mins(c.all.length) + ' min']], CD.n) : '')
+    + '<ul class="moves">' + a.map(m => '<li>' + PIX.pose(m.k, 3.4) + '<div><b>' + m.en + '</b><p>' + m.h[0] + '</p></div></li>').join('') + '</ul>' + (c.sore.length && c.all.length < 6 ? '<p class="mut s14">Stretches that pull on your sore ' + listed(c.sore.map(low)) + ' are left out. Stop if anything hurts.</p>' : '<p class="mut s14">Green is where you should feel it. Skip anything that hurts.</p>') + '<button class="btn go" type="button" data-cd="start">Start</button>');
+}
+const awake = on => { try { if (on && navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { if (CD.on) lock = l; else l.release(); }, () => {}); else if (!on && lock) { lock.release(); lock = null; } } catch (e) {} };
+function coolStop() { clearInterval(tick); if (CD.on || CD.done) CD = {n: CD.n, on: false}; awake(false); }
+function phase(ph) { CD.ph = ph; CD.left = CD.len = ph === 'rest' ? COOL.REST : COOL.HOLD; }
+function coolNext(skip) {
+  if (skip) { CD.i++; CD.side = 0; phase('rest'); } else if (CD.ph === 'rest') phase('hold'); else if (!CD.side) { CD.side = 1; phase('rest'); } else { CD.i++; CD.side = 0; phase('rest'); }
+  if (!skip) try { navigator.vibrate && navigator.vibrate(CD.ph === 'hold' ? 90 : [90, 70, 90]); } catch (e) {} if (CD.i >= CD.a.length) { clearInterval(tick); CD = {n: CD.n, on: false, done: true}; awake(false); } draw(!CD.on || (skip && CD.on));
+}
+function coolRun() { clearInterval(tick); let t0 = performance.now(); tick = setInterval(() => { const t = performance.now(), d = (t - t0) / 1000; t0 = t; if (!CD.run) return; CD.left -= Math.min(d, 2); if (CD.left <= 0) return coolNext(); bar(); }, 200); }
+function bar() { const e = $('cdt'), b = $('cdb'); if (e) { const v = String(Math.ceil(CD.left)); if (e.textContent !== v) e.textContent = v; } if (b) b.style.transform = 'scaleX(' + Math.max(0, 1 - (CD.left - .2) / CD.len).toFixed(3) + ')'; }
 
 // ---------- check-in ----------
 function startCheck(d) { const r = S.days[d], y = S.days[FL.add(d, -1)]; F = r ? {d, st: String(r.st), leg: r.leg, sore: (r.sore || []).slice(), sl: r.sl || 7, hr: r.hr ? String(r.hr) : '', flag: r.flag, none: !(r.sore || []).length} : {d, st: '', leg: null, sore: [], sl: y && y.sl || 7, hr: '', flag: false, none: false}; }
@@ -1250,14 +1333,14 @@ try { const c = JSON.parse(localStorage.getItem(CK)); if (Array.isArray(c)) chat
 const AK = KEY + '_care'; let care = {}, tongue = 'en'; try { care = JSON.parse(localStorage.getItem(AK)) || {}; } catch (e) {}
 const within = (d, n) => /^\d{4}-\d\d-\d\d$/.test(d || '') && Math.abs(FL.diff(d, today())) < n, isSoft = () => within(care.soft, 14), isQuiet = () => within(care.quiet, 30);
 const keepChat = () => { try { localStorage.setItem(CK, JSON.stringify(chat.slice(-60))); } catch (e) {} };
-let more = null;
+let more = null, opens = null;
 function vCoach() {
   const bub = m => m.me ? '<p class="msg me">' + esc(m.t) + '</p>' : '<div class="bub ' + m.tone + '"><span class="fc">' + PIX.face(3) + '</span><p class="msg it">' + esc(m.t) + '</p></div>', hi = {tone: 'good', t: 'Hey. I read your steps, legs, sleep and runs, and I have opinions. You can also ask about food, workouts, sleep, stress, or turning steps into km. Bahasa Indonesia juga boleh.'};
-  return page(hd(120, 'Coach', 'Built-in helper, not a real AI', chat.length ? '<button type="button" class="x" data-clearchat="1">Clear</button>' : ''), '<div class="chat" role="log" aria-live="polite">' + [hi, ...chat].map(bub).join('') + (busy ? '<div class="bub"><span class="fc">' + PIX.face(3) + '</span><div class="msg it dots" aria-label="Typing"><i></i><i></i><i></i></div></div>' : '') + '</div>' + (busy || (chat.length && !more) ? '' : '<div class="sug">' + (more || COACH.TRY.map(t => tongue === 'id' ? COACH.CH[t] : t)).map(t => '<button type="button" data-q="' + esc(t) + '">' + esc(t) + '</button>').join('') + '</div>') + '<div class="send"><input id="ask" aria-label="Ask the coach" placeholder="Steps, food, sleep" maxlength="300" autocomplete="off" enterkeyhint="send"><button type="button" class="mini" data-send="1">Send</button></div>');
+  return page(hd(120, 'Coach', 'Built-in helper, not a real AI', chat.length ? '<button type="button" class="x" data-clearchat="1">Clear</button>' : ''), '<div class="chat" role="log" aria-live="polite">' + [hi, ...chat].map(bub).join('') + (busy ? '<div class="bub"><span class="fc">' + PIX.face(3) + '</span><div class="msg it dots" aria-label="Typing"><i></i><i></i><i></i></div></div>' : '') + '</div>' + (busy || (chat.length && !more && !opens) ? '' : '<div class="sug">' + (opens && chat.length ? '<a href="#' + opens + '">' + (tongue === 'id' ? 'Mulai pendinginan' : 'Start the cool-down') + '</a>' : '') + (chat.length ? more || [] : more || COACH.TRY.map(t => tongue === 'id' ? COACH.CH[t] : t)).map(t => '<button type="button" data-q="' + esc(t) + '">' + esc(t) + '</button>').join('') + '</div>') + '<div class="send"><input id="ask" aria-label="Ask the coach" placeholder="Steps, food, sleep" maxlength="300" autocomplete="off" enterkeyhint="send"><button type="button" class="mini" data-send="1">Send</button></div>');
 }
 function askCoach(t) {
   t = t.trim(); if (!t || busy) return; if (wipe) wipe(); const e = $('ask'); if (e) e.value = ''; chat.push({me: true, t}); busy = true; keepChat(); draw(); end();
-  setTimeout(() => { let a; try { a = COACH.ask(S, t, today(), {last: tongue, soft: isSoft(), quiet: isQuiet()}); tongue = a.lang; if (a.soft || a.quiet) { if (a.soft) care.soft = today(); if (a.quiet) care.quiet = today(); try { localStorage.setItem(AK, JSON.stringify(care)); } catch (x) {} } } catch (x) { a = {text: 'Something went wrong on my side. Try asking it another way.', more: [], tone: 'good'}; } busy = false; chat.push({me: false, t: a.text, tone: a.tone}); chat = chat.slice(-60); more = a.more.length ? a.more : null; keepChat(); if (S && location.hash === '#coach') { draw(); const b = document.querySelectorAll('.chat>*'); if (b.length && !calm.matches) b[b.length - 1].classList.add('new'); end(); } }, calm.matches ? 60 : 420 + Math.min(500, t.length * 12));
+  setTimeout(() => { let a; try { a = COACH.ask(S, t, today(), {last: tongue, soft: isSoft(), quiet: isQuiet()}); tongue = a.lang; if (a.soft || a.quiet) { if (a.soft) care.soft = today(); if (a.quiet) care.quiet = today(); try { localStorage.setItem(AK, JSON.stringify(care)); } catch (x) {} } } catch (x) { a = {text: 'Something went wrong on my side. Try asking it another way.', more: [], tone: 'good'}; } busy = false; chat.push({me: false, t: a.text, tone: a.tone}); chat = chat.slice(-60); more = a.more.length ? a.more : null; opens = a.open || null; keepChat(); if (S && location.hash === '#coach') { draw(); const b = document.querySelectorAll('.chat>*'); if (b.length && !calm.matches) b[b.length - 1].classList.add('new'); end(); } }, calm.matches ? 60 : 420 + Math.min(500, t.length * 12));
 }
 const end = () => { const e = $('app'); requestAnimationFrame(() => { const m = [...document.querySelectorAll('.msg.me')].pop(), y = m ? m.getBoundingClientRect().top - e.getBoundingClientRect().top + e.scrollTop - 14 : 1e9; e.scrollTo({top: Math.min(e.scrollHeight - e.clientHeight, y), behavior: calm.matches ? 'auto' : 'smooth'}); }); };
 
@@ -1282,14 +1365,14 @@ function patch(a, b) {
   if (a.nodeName === 'INPUT' || a.nodeName === 'TEXTAREA') { const v = a.nodeName === 'INPUT' ? b.getAttribute('value') || '' : b.textContent; if (a !== document.activeElement && a.id !== 'ask' && a.value !== v) a.value = v; return; }
   const A = [...a.childNodes], B = [...b.childNodes]; B.forEach((n, i) => A[i] ? patch(A[i], n) : a.append(n.cloneNode(true))); A.slice(B.length).forEach(n => n.remove());
 }
-const V = {today: vToday, check: vCheck, runs: vRuns, run: vRun, prog: vProg, coach: vCoach, log: vLog, set: vSet}, TAB = ['today', 'runs', 'prog', 'coach'], ORD = {setup: 0, check: 0, today: 1, runs: 2, run: 2.5, prog: 3, log: 3.4, set: 3.5, coach: 4};
+const V = {today: vToday, check: vCheck, runs: vRuns, run: vRun, prog: vProg, coach: vCoach, log: vLog, set: vSet, cool: vCool}, TAB = ['today', 'runs', 'prog', 'coach'], ORD = {setup: 0, check: 0, today: 1, cool: 1.5, runs: 2, run: 2.5, prog: 3, log: 3.4, set: 3.5, coach: 4};
 function go(h) { if (location.hash === '#' + h) draw(true); else location.hash = h; }
 let last = '', lastV = '', drawn = '', wipe = null;
 function draw(top) {
   drawn = today();
-  const [v0, a] = (location.hash.slice(1) || 'today').split('/'), v = S ? (V[v0] ? v0 : 'today') : 'setup', sc = $('app'); if (v !== 'check') F = v === 'run' ? F : null; if (v !== 'run') R = null; if (v !== 'set') armed = false;
+  const [v0, a] = (location.hash.slice(1) || 'today').split('/'), v = S ? (V[v0] ? v0 : 'today') : 'setup', sc = $('app'); if (v !== 'check') F = v === 'run' ? F : null; if (v !== 'run') R = null; if (v !== 'set') armed = false; if (v !== 'cool' && (CD.on || CD.done)) coolStop();
   const arg = v === 'check' ? (/^\d{4}-\d\d-\d\d$/.test(a) && a <= today() && a >= S.setup.start ? a : today()) : a || 'new', id = v + arg, html = S ? V[v](arg) : vSetup(), cur = sc.querySelector('.in:not(.old)'), n = document.createElement('div'); n.className = 'in'; n.innerHTML = html;
-  if (cur && id === last) { patch(cur, n); if (top) sc.scrollTop = 0; world(v, false); return; }
+  if (cur && id === last) { patch(cur, n); if (top) sc.scrollTop = 0; world(v, false); if (CD.on) bar(); return; }
   if (wipe) wipe(); const y = sc.scrollTop, from = lastV, H = sc.clientHeight, op = cur && cur.querySelector('.panel'), ot = op ? Math.max(0, op.getBoundingClientRect().top - sc.getBoundingClientRect().top) : null, move = cur && from && !calm.matches && sc.animate;
   last = id; lastV = v; n.classList.add('enter'); if (cur && !move) cur.remove(); else if (cur) { cur.classList.add('old'); cur.inert = true; } sc.append(n); sc.scrollTop = 0; if (cur && v !== 'coach') cur.style.top = -y + 'px'; world(v, from !== v);
   $('tabs').hidden = !S || !TAB.includes(v); const ti = TAB.indexOf(v); if (ti >= 0) $('tabs').style.setProperty('--tab', ti); document.querySelectorAll('#tabs a').forEach(e => { if (e.dataset.t === v) e.setAttribute('aria-current', 'page'); else e.removeAttribute('aria-current'); });
@@ -1309,7 +1392,7 @@ const form = () => location.hash.startsWith('#check') && S ? F : SU;
 document.addEventListener('input', e => { const v = e.target.value; switch (e.target.id) { case 'st': F.st = v; break; case 'hr': F.hr = v; break; case 'rd': R.d = v; break; case 'rk': R.km = v; break; case 'rt': R.t = v; break; case 'rh': R.hr = v; break; case 'avg': SU.avg = v; break; case 'code': { const was = !!FL.readCode(SU.code); SU.code = v; if (was !== !!FL.readCode(v)) draw(); break; } } });
 document.addEventListener('change', e => { if (e.target.id === 'file' && e.target.files[0]) { restore(e.target.files[0]); e.target.value = ''; } if (e.target.id === 'st') { const n = parseInt(F.st.replace(/[^\d]/g, ''), 10); if (n >= 0) { F.st = fmt(n); e.target.value = F.st; } } if (e.target.id === 'minst') { const n = parseInt(e.target.value.replace(/[^\d]/g, ''), 10); if (!e.target.value.trim()) S.setup.min = null; else if (n >= 1000 && n <= 15000) { S.setup.min = n; if (!Object.keys(S.hist).length) S.setup.base = FL.fromMin(n); } else return toast('Type a number from 1,000 to 15,000'); save(); const m = FL.minOf(S); toast(!S.setup.min ? 'Minimum removed' : m < S.setup.min ? 'Kept at ' + fmt(m) + ', based on your past steps' : 'Minimum saved'); draw(); } if (e.target.id === 'lim') { const n = parseInt(e.target.value.replace(/[^\d]/g, ''), 10); if (!e.target.value.trim()) S.setup.limit = null; else if (n >= 500 && n <= 20000) S.setup.limit = n; else return toast('Type a number from 500 to 20,000'); save(); toast('Limit saved'); draw(); } });
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-zone],[data-sore],[data-flag],[data-leg],[data-sl],[data-savecheck],[data-torun],[data-feel],[data-saverun],[data-delrun],[data-week],[data-rday],[data-kma],[data-kmb],[data-backup],[data-wipe],[data-start],[data-sdays],[data-checked],[data-closeup],[data-talked],[data-skip],[data-q],[data-send],[data-clearchat],[data-sharelog],[data-install],[data-pick]'); if (!b) return; const q = b.dataset, f = form();
+  const b = e.target.closest('[data-zone],[data-sore],[data-flag],[data-leg],[data-sl],[data-savecheck],[data-torun],[data-feel],[data-saverun],[data-delrun],[data-week],[data-rday],[data-kma],[data-kmb],[data-backup],[data-wipe],[data-start],[data-sdays],[data-checked],[data-closeup],[data-talked],[data-skip],[data-q],[data-send],[data-clearchat],[data-sharelog],[data-install],[data-pick],[data-cd],[data-cdn]'); if (!b) return; const q = b.dataset, f = form();
   if (q.zone || q.sore) { const k = q.zone || q.sore; if (k === 'none') { f.none = !f.none; f.sore = []; f.flag = false; } else { f.none = false; f.sore = f.sore.includes(k) ? f.sore.filter(z => z !== k) : [...f.sore, k]; } }
   else if (q.flag) f.flag = q.flag === '1'; else if (q.leg) f.leg = +q.leg; else if (q.sl) f.sl = FL.clamp(f.sl + .5 * +q.sl, 0, 14); else if (q.sdays) SU.days = +q.sdays; else if (q.feel) R.feel = +q.feel;
   else if (q.rday) { const o = S ? S.setup : SU, d = +q.rday; o.runDays = o.runDays.includes(d) ? o.runDays.filter(x => x !== d) : [...o.runDays, d].sort(); if (S) save(); }
@@ -1319,7 +1402,8 @@ document.addEventListener('click', e => {
   else if (q.delrun) { if (!R.arm) R.arm = true; else { delete S.runs[R.old]; const k = R.back; R = null; save(); go(k); return toast('Run deleted'); } }
   else if (q.week) weekOff = Math.min(0, weekOff + +q.week);
   else if (q.checked) { S.checked = q.checked === '1' ? today() : null; save(); }
-  else if (q.closeup) { $('up').hidden = true; count(); return; } else if (q.talked) return talked(); else if (q.skip) return skip(); else if (q.q) return askCoach(q.q); else if (q.send) return askCoach($('ask').value); else if (q.clearchat) { chat = []; more = null; keepChat(); }
+  else if (q.closeup) { $('up').hidden = true; count(); return; } else if (q.talked) return talked(); else if (q.skip) return skip(); else if (q.q) return askCoach(q.q); else if (q.send) return askCoach($('ask').value); else if (q.clearchat) { chat = []; more = opens = null; keepChat(); }
+  else if (q.cdn) CD.n = +q.cdn; else if (q.cd === 'start') { CD = {n: CD.n, on: true, run: true, i: 0, side: 0, a: coolNow().all.slice(0, CD.n)}; phase('rest'); coolRun(); awake(true); draw(true); return; } else if (q.cd === 'pause') { CD.run = !CD.run; awake(CD.run); } else if (q.cd === 'skip') return coolNext(true);
   else if (q.install) { const p = installer; installer = null; p.prompt(); }
   else if (q.sharelog) { const t = logText(); if (navigator.share) navigator.share({title: 'Leg log', text: t}).catch(() => {}); else if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => toast('Log copied'), () => toast('Could not copy')); return; }
   else if (q.wipe) { if (!armed) armed = true; else { try { localStorage.removeItem(KEY); localStorage.removeItem(KEY + '_prev'); localStorage.removeItem(CK); localStorage.removeItem(AK); care = {}; tongue = 'en'; chat = []; more = null; } catch (x) {} S = null; F = R = SU = null; FL.touch(); location.hash = ''; return draw(true); } }
