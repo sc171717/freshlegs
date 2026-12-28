@@ -1,0 +1,9 @@
+{
+  "name": "freshlegs-push",
+  "private": true,
+  "type": "module",
+  "description": "Sends the Fresh Legs reminder pings. Stores no steps.",
+  "scripts": {"deploy": "wrangler deploy"},
+  "devDependencies": {"wrangler": "^4.45.0"},
+  "cloudflare": {"bindings": {"KV": {"description": "Keeps each phone's push address and reminder time. No steps, no names."}}}
+}
