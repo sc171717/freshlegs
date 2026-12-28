@@ -233,7 +233,7 @@ window.FL_PUSH='';
     let F = 0, lvl; const gym = !!(r && r.gym && r.sore && r.sore.length);
     if (isSore(r)) why.push({c: 's', t: nm + (names.length > 1 || r.sore[0] !== 'ach' ? ' are sore' : ' is sore'), s: P.run > 1 ? P.run + ' days in a row' : 'Since ' + DAYN[dow(y)]});
     else if (P.on) why.push({c: 't', t: P.clean + (P.clean === 1 ? ' day' : ' days') + ' without soreness', s: 'Running opens again after ' + P.need});
-    if (gym) why.push({c: 't', t: nm + ' sore from the gym', s: 'Fine to walk and run on'});
+    if (gym) why.push({c: 't', t: nm + ' a little sore', s: 'Fine to walk and run on'});
     if (r && r.leg >= 2 && !gym) { F += r.leg; why.push({c: 't', t: 'Legs felt ' + LEGS[r.leg].toLowerCase(), s: 'From your last check-in'}); }
     if (L != null && L > 1.15) { F += L > 1.5 ? 2 : 1; const k = S.runs[y]; why.push({c: 't', t: 'Big day on ' + DAYN[dow(y)], s: fmt(stepsOn(S, y)) + ' steps' + (k ? ' and a ' + km(k.km) + ' km run' : '')}); }
     else if (S.runs[y] && (S.runs[y].km >= 5 || S.runs[y].feel === 2)) { F += 1; why.push({c: 't', t: 'You ran on ' + DAYN[dow(y)], s: km(S.runs[y].km) + ' km'}); }
@@ -1485,7 +1485,7 @@ function vCheck(d) {
     (d >= yd && yd >= S.setup.start ? '<div class="seg"><a href="#check/' + yd + '"' + (d !== t ? ' aria-current="true"' : '') + '>Yesterday</a><a href="#check/' + t + '"' + (d === t ? ' aria-current="true"' : '') + '>Today</a></div>' : '')
     + '<section><h2>Is anything sore?</h2>' + chips('sore', [...Z.map(k => [k, FL.ZONES[k]]), ['none', 'Nothing']], F.none ? ['none'] : F.sore) + '</section>'
     + (F.sore.length ? '<section class="card ask"><h2>Any of these?</h2>' + FLAGS + seg('flag', [[0, 'No'], [1, 'Yes']], F.flag ? 1 : 0) + '</section>' : '')
-    + (gymCan(F) ? '<section><h2>What kind of soreness?</h2>' + seg('gym', [[1, 'Gym soreness'], [0, 'It hurts']], F.gym == null ? null : +F.gym) + '<p class="mut s14">Gym soreness is a dull muscle ache that fades in a few days. If it is sharp, gets worse or makes you limp, tap It hurts.</p></section>' : '')
+    + (gymCan(F) ? '<section><h2>What kind of soreness?</h2>' + seg('gym', [[1, 'Slight sore'], [0, 'Painful']], F.gym == null ? null : +F.gym) + '<p class="mut s14">Slight sore is a dull muscle ache that fades in a few days. If it is sharp, gets worse or makes you limp, tap Painful.</p></section>' : '')
     + '<section><h2>How do your legs feel?</h2>' + seg('leg', FL.LEGS.map((n, i) => [i, n]), F.leg, 'four') + '</section>'
     + step('sl', 'Sleep last night', FL.hrs(F.sl)) + field('hr', 'Resting heart rate, if your watch shows it', F.hr, 'inputmode="numeric" placeholder="Optional"')
     + '<div class="card row"><div><b class="b22">' + (run ? 'Run added: ' + FL.km(run.km) + ' km' : 'Did you run?') + '</b><p>' + (run ? 'Counted for tomorrow.' : 'Add it so tomorrow is right.') + '</p></div><button type="button" class="mini" data-torun="' + d + '">' + (run ? 'Edit' : 'Add run') + '</button></div>'
@@ -1493,7 +1493,7 @@ function vCheck(d) {
 }
 function err(t) { const e = $('err'); e.textContent = t; e.hidden = false; e.scrollIntoView({block: 'center', behavior: calm.matches ? 'auto' : 'smooth'}); }
 function saveCheck() {
-  const st = parseInt(F.st.replace(/[^\d]/g, ''), 10), hr = parseInt(F.hr, 10); if (!(st >= 0 && st <= 100000)) return err('Type your steps for the day first.'); if (!F.none && !F.sore.length) return err('Tap what is sore, or tap Nothing.'); if (gymCan(F) && F.gym == null) return err('Tap Gym soreness or It hurts.'); if (F.leg == null) return err('Tap how your legs feel.'); if (F.hr && !(hr >= 25 && hr <= 220)) return err('That heart rate does not look right.');
+  const st = parseInt(F.st.replace(/[^\d]/g, ''), 10), hr = parseInt(F.hr, 10); if (!(st >= 0 && st <= 100000)) return err('Type your steps for the day first.'); if (!F.none && !F.sore.length) return err('Tap what is sore, or tap Nothing.'); if (gymCan(F) && F.gym == null) return err('Tap Slight sore or Painful.'); if (F.leg == null) return err('Tap how your legs feel.'); if (F.hr && !(hr >= 25 && hr <= 220)) return err('That heart rate does not look right.');
   const r0 = FL.rankAt(FL.total(S)), old = S.days[F.d], p = old && old.p ? old.p : FL.stamp(S, F.d); S.days[F.d] = {st, leg: F.leg, sore: F.sore.slice(), sl: F.sl, hr: hr || null, flag: F.flag && F.sore.length > 0, ...(gymCan(F) && F.gym ? {gym: true} : {}), p}; const ok = save(), sc = FL.dayScore(S, F.d), r1 = FL.rankAt(FL.total(S)), d = F.d; F = null;
   if (!ok) return go('today'); talk(d, old ? 0 : sc.x, r1.label !== r0.label && !old ? r1 : null);
 }
@@ -1554,7 +1554,7 @@ function bars(t) {
 
 // ---------- log for the doctor ----------
 function logRows() { const t = today(), out = []; for (let i = 0; i < 28; i++) { const d = FL.add(t, -i), r = FL.rec(S, d), k = S.runs[d], s = FL.stepsOn(S, d); if (r || k) out.push({d, s, r, k}); } return out; }
-const soreT = r => r && r.sore && r.sore.length ? r.sore.map(z => FL.ZONES[z]).join(', ') + (r.gym ? ' (gym)' : '') : '';
+const soreT = r => r && r.sore && r.sore.length ? r.sore.map(z => FL.ZONES[z]).join(', ') + (r.gym ? ' (slight)' : '') : '';
 function vLog() {
   const L = logRows(); return page(hd(120, 'Full log', 'Last four weeks', close('prog')), L.length ? '<ul class="list">' + L.map(({d, s, r, k}, i) => '<li style="--i:' + Math.min(i, 9) + '"><div><span class="day"><i>' + DN[FL.dow(d)].slice(0, 3) + '</i><b>' + FL.toD(d).getDate() + '</b></span><span class="mid"><b>' + (s != null ? fmt(s) + ' steps' : 'No step count') + (k ? ' + ' + FL.km(k.km) + ' km run' : '') + '</b><i>' + (soreT(r) ? '<em>Sore: ' + soreT(r) + '</em>. ' : r ? 'Nothing sore. ' : '') + (r ? 'Legs ' + FL.LEGS[r.leg].toLowerCase() + (r.sl ? ', slept ' + FL.hrs(r.sl) : '') + (r.hr ? ', resting ' + r.hr + ' bpm' : '') : '') + '</i></span></div></li>').join('') + '</ul><button class="btn go" type="button" data-sharelog="1">Share as text</button>' : '<p class="mut">Your check-ins will show up here.</p>');
 }
